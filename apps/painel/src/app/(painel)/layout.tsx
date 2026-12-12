@@ -1,12 +1,11 @@
-import { LogOut } from "lucide-react";
 import { Menu } from "@/components/menu";
 import { exigirDono } from "@/lib/acesso";
-import { sair } from "../entrar/actions";
+import { EsquecerAparelho } from "@/components/esquecer-aparelho";
 
 export const dynamic = "force-dynamic";
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
-  const { db, user } = await exigirDono();
+  const { db } = await exigirDono();
 
   const { count } = await db.from("alerts").select("id", { count: "exact", head: true }).eq("status", "open");
 
@@ -18,14 +17,8 @@ export default async function PainelLayout({ children }: { children: React.React
         </div>
         <Menu alertasAbertos={count ?? 0} />
         <div className="mt-auto px-4">
-          <p className="truncate text-xs text-apoio" title={user.email ?? ""}>
-            {user.email}
-          </p>
-          <form action={sair}>
-            <button className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-apoio hover:text-texto">
-              <LogOut size={14} aria-hidden /> Sair
-            </button>
-          </form>
+          <p className="text-xs text-apoio">Aparelho lembrado</p>
+          <EsquecerAparelho />
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-8 py-8">{children}</main>

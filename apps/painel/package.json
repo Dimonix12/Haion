@@ -16,13 +16,13 @@
     "@haion/agenda": "workspace:*",
     "@haion/db": "workspace:*",
     "@opennextjs/cloudflare": "^1.21.0",
-    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.91.0",
     "luxon": "^3.7.2",
     "next": "15.5.29",
     "react": "19.2.9",
-    "react-dom": "19.2.9"
+    "react-dom": "19.2.9",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

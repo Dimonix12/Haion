@@ -1,7 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-/** Lê uma variável do servidor (Cloudflare em produção, .dev.vars ou .env em desenvolvimento). */
-export function env(nome: "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY"): string {
+/** Lê uma variável do servidor (Cloudflare em produção, .dev.vars ou .env.local em desenvolvimento). */
+export function env(nome: "SUPABASE_URL" | "SUPABASE_SECRET_KEY"): string {
   let valor = process.env[nome];
   if (!valor) {
     try {

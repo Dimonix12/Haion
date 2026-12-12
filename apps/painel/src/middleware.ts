@@ -1,45 +1,29 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE_APARELHO, aparelhoLiberado, opcoesDoCookie } from "@/lib/aparelho";
 
-function env(nome: string): string {
-  const valor = process.env[nome];
-  if (!valor) throw new Error(`Variável ${nome} não configurada no servidor`);
-  return valor;
-}
-
-const PUBLICAS = ["/entrar"];
+const PUBLICAS = ["/acesso", "/api/acesso"];
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
-  const supabase = createServerClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (lista) => {
-        for (const { name, value } of lista) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
-        for (const { name, value, options } of lista) response.cookies.set(name, value, options);
-      },
-    },
-  });
+  const { pathname } = request.nextUrl;
+  const publica = PUBLICAS.some((p) => pathname === p || pathname.startsWith(p + "/"));
+  const cookie = request.cookies.get(COOKIE_APARELHO)?.value;
+  const liberado = await aparelhoLiberado(cookie);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const publica = PUBLICAS.some((p) => request.nextUrl.pathname.startsWith(p));
-
-  if (!user && !publica) {
+  let response: NextResponse;
+  if (!liberado && !publica) {
     const url = request.nextUrl.clone();
-    url.pathname = "/entrar";
+    url.pathname = "/acesso";
     url.search = "";
-    return NextResponse.redirect(url);
-  }
-  if (user && publica) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    url.search = "";
-    return NextResponse.redirect(url);
+    response = NextResponse.redirect(url);
+  } else {
+    response = NextResponse.next({ request });
+    // Renova a validade a cada visita: o aparelho fica lembrado enquanto for usado.
+    if (liberado && cookie && !publica) {
+      response.cookies.set(COOKIE_APARELHO, cookie, opcoesDoCookie(request.nextUrl.protocol === "https:"));
+    }
   }
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }
 

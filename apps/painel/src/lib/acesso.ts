@@ -1,17 +1,15 @@
+import "server-only";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { COOKIE_APARELHO, aparelhoLiberado } from "./aparelho";
 import { supabaseServidor } from "./supabase/server";
 
-/** Sessão do Rubens. Sem login: vai para /entrar. Logado mas não é o dono: /sem-acesso. */
+/** Confere de novo (além do middleware) que este aparelho foi liberado pelo link. */
 export const exigirDono = cache(async () => {
-  const db = await supabaseServidor();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) redirect("/entrar");
-  const { data } = await db.from("app_owners").select("user_id").eq("user_id", user.id).maybeSingle();
-  if (!data) redirect("/sem-acesso");
-  return { db, user };
+  const jar = await cookies();
+  if (!(await aparelhoLiberado(jar.get(COOKIE_APARELHO)?.value))) redirect("/acesso");
+  return { db: supabaseServidor() };
 });
 
 export async function dbDoDono() {

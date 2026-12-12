@@ -1,21 +1,16 @@
-import { createServerClient } from "@supabase/ssr";
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@haion/db";
-import { cookies } from "next/headers";
 import { env } from "../env";
 
-/** Cliente do Supabase com a sessão do Rubens. Só no servidor: a chave nunca vai ao navegador. */
-export async function supabaseServidor() {
-  const jar = await cookies();
-  return createServerClient<Database>(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
-    cookies: {
-      getAll: () => jar.getAll(),
-      setAll: (lista) => {
-        try {
-          for (const { name, value, options } of lista) jar.set(name, value, options);
-        } catch {
-          // Em Server Component não dá para gravar cookie; o middleware renova a sessão.
-        }
-      },
-    },
+/**
+ * Cliente do Supabase do painel. Só no servidor: a chave secreta fica no Worker e nunca vai ao navegador.
+ * Quem chega aqui já passou pelo acesso por link (middleware e exigirDono).
+ * O cabeçalho x-haion-ator faz a auditoria registrar as ações como do dono, e não do sistema.
+ */
+export function supabaseServidor() {
+  return createClient<Database>(env("SUPABASE_URL"), env("SUPABASE_SECRET_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { "x-haion-ator": "dono" } },
   });
 }

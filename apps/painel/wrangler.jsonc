@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker novo do painel. O antigo "aion-painel" não é tocado.
+  "name": "haion-painel",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  // Não são segredos. A chave publicável do Supabase e qualquer chave secreta entram como
+  // segredo no painel da Cloudflare (ou `wrangler secret put`), nunca aqui.
+  "vars": {
+    "SUPABASE_URL": "https://zgfkhpdbwpydpkbynndc.supabase.co"
+  }
+}

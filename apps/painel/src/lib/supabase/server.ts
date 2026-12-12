@@ -5,7 +5,7 @@ import { env } from "../env";
 
 /**
  * Cliente do Supabase do painel. Só no servidor: a chave secreta fica no Worker e nunca vai ao navegador.
- * Quem chega aqui já passou pelo acesso por link (middleware e exigirDono).
+ * Sem trava de acesso por enquanto (decisão do Rubens).
  * O cabeçalho x-haion-ator faz a auditoria registrar as ações como do dono, e não do sistema.
  */
 export function supabaseServidor() {

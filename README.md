@@ -18,7 +18,7 @@ Requer Node 22 e pnpm 10.
 
 ```bash
 pnpm install
-cp apps/painel/.dev.vars.example apps/painel/.env.local   # preencha SUPABASE_SECRET_KEY e HAION_CODIGO_ACESSO
+cp apps/painel/.dev.vars.example apps/painel/.env.local   # preencha SUPABASE_SECRET_KEY
 pnpm dev                                                    # http://localhost:3000
 pnpm test                                                   # testes da agenda
 pnpm typecheck
@@ -26,17 +26,13 @@ pnpm typecheck
 
 Para ver como roda na Cloudflare: `cp apps/painel/.dev.vars.example apps/painel/.dev.vars`, preencha e rode `pnpm --filter @haion/painel preview`.
 
-## Acesso ao painel (sem login)
+## Acesso ao painel (aberto, por enquanto)
 
-O painel é só do Rubens e abre por um **link secreto**: `https://<endereço do painel>/acesso#<código>`.
-Ao abrir o link, o aparelho fica lembrado por um cookie assinado (renovado a cada visita). Sem o cookie, tudo redireciona para `/acesso`.
+Decisão do Rubens: por enquanto o painel é só dele e abre direto no endereço do Worker, sem login, senha ou código. **Quem tiver o endereço abre o painel.**
 
-- O código fica só na Cloudflare, como segredo `HAION_CODIGO_ACESSO` (32 caracteres ou mais). Enquanto não houver código, o painel fica fechado e `/acesso` mostra um código novo, gerado no navegador, pronto para copiar.
-- O código vai depois do `#`, então não aparece em logs nem é enviado para outros sites.
-- Perdeu o aparelho ou vazou o link? Troque o `HAION_CODIGO_ACESSO` na Cloudflare: todos os aparelhos são desconectados e vale o link novo.
-- "Esquecer este aparelho", no menu, tira o acesso só do aparelho atual.
 - O painel fala com o banco pelo servidor, com a chave secreta do Supabase, que nunca vai ao navegador. A auditoria registra as ações do painel como do Rubens e as dos jobs como do sistema.
-- Se um dia outras pessoas usarem o painel, volta o login do Supabase (as tabelas `app_owners` e as regras de RLS continuam prontas).
+- O painel não aparece em buscadores (`X-Robots-Tag: noindex`) e não manda o endereço para outros sites (`Referrer-Policy: no-referrer`).
+- **Antes de compartilhar a plataforma**, a trava volta: todas as páginas e ações passam por `exigirDono` (`apps/painel/src/lib/acesso.ts`) e pelo `middleware.ts`. O login do Supabase (`app_owners`, RLS) continua pronto no banco. Uma trava por link secreto já existiu (PR #2) e pode ser recuperada do histórico.
 
 ## Variáveis (nunca no código, no git ou no chat)
 
@@ -44,7 +40,6 @@ Ao abrir o link, o aparelho fica lembrado por um cookie assinado (renovado a cad
 | --- | --- | --- |
 | Worker `haion-painel` (Cloudflare) | `SUPABASE_URL` | já vai no `wrangler.jsonc` |
 | Worker `haion-painel` (Cloudflare), como **Secret** | `SUPABASE_SECRET_KEY` | o painel lê e grava no banco pelo servidor |
-| Worker `haion-painel` (Cloudflare), como **Secret** | `HAION_CODIGO_ACESSO` | o código do link de acesso |
 | Deploy na Cloudflare | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | só se o deploy for pela linha de comando; com Workers Builds ligado ao repositório, não precisa |
 | Trigger.dev (dev e prod) | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | os jobs escrevem como sistema |
 | Máquina que faz deploy dos jobs | `TRIGGER_PROJECT_REF`, `TRIGGER_SECRET_KEY` | `npx trigger.dev deploy` dentro de `jobs/` |
@@ -62,5 +57,5 @@ Projeto de desenvolvimento: `haion` (`zgfkhpdbwpydpkbynndc`, sa-east-1). As migr
 
 ## Deploy
 
-- **Painel:** `pnpm --filter @haion/painel deploy` (ou Workers Builds apontando para `apps/painel`, comando `pnpm deploy`). O Worker antigo `aion-painel` não é tocado.
+- **Painel:** `pnpm --filter @haion/painel deploy` (ou Workers Builds na raiz do repositório: build `pnpm --filter @haion/painel exec opennextjs-cloudflare build`, deploy `pnpm --filter @haion/painel exec opennextjs-cloudflare deploy`). O Worker antigo `aion-painel` não é tocado.
 - **Jobs:** em `jobs/`, `npx trigger.dev deploy`. Agendas: criar vagas pela cadência todo dia às 03:10 e varredura de prazos a cada 15 minutos (fuso de São Paulo). Os dois também rodam à mão na tela *Operação* do painel.

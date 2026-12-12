@@ -1,16 +1,12 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { cache } from "react";
-import { COOKIE_APARELHO, aparelhoLiberado } from "./aparelho";
 import { supabaseServidor } from "./supabase/server";
 
-/** Confere de novo (além do middleware) que este aparelho foi liberado pelo link. */
-export const exigirDono = cache(async () => {
-  const jar = await cookies();
-  if (!(await aparelhoLiberado(jar.get(COOKIE_APARELHO)?.value))) redirect("/acesso");
-  return { db: supabaseServidor() };
-});
+/**
+ * Sem trava de acesso por enquanto (decisão do Rubens). Ponto único para a trava voltar
+ * quando a plataforma for compartilhada: todas as páginas e ações passam por aqui.
+ */
+export const exigirDono = cache(async () => ({ db: supabaseServidor() }));
 
 export async function dbDoDono() {
   return (await exigirDono()).db;

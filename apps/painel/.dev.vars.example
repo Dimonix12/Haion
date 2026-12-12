@@ -2,5 +2,3 @@
 SUPABASE_URL=https://zgfkhpdbwpydpkbynndc.supabase.co
 # Chave secreta do Supabase (Project Settings > API Keys > Secret keys). Só no servidor.
 SUPABASE_SECRET_KEY=
-# Código do link de acesso: texto aleatório com 32 caracteres ou mais. A página /acesso gera um.
-HAION_CODIGO_ACESSO=

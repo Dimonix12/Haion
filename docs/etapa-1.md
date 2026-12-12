@@ -22,7 +22,7 @@ Todas as tabelas têm RLS e só o dono acessa. `packages/db/tests/fluxo_etapa1.s
 
 ## Painel (`apps/painel`)
 
-Acesso por link secreto, sem login (decisão do Rubens; ver README), Início ("Esperando você", números, alertas), Clientes (lista, cadastro, ficha com abas por produto, Resultados e Cadastro), Calendário semanal com filtro por produto, Alertas, Operação (rodar varredura e cadência à mão), Preferências (valores com checagem de tipo) e Auditoria. Visual pelo manual: fundo #F8F8F6, ciano #4CD4D8, Plus Jakarta Sans e Inter Tight, menu lateral de 248 px.
+Acesso aberto pelo endereço do painel, sem login (decisão do Rubens, por enquanto; ver README), Início ("Esperando você", números, alertas), Clientes (lista, cadastro, ficha com abas por produto, Resultados e Cadastro), Calendário semanal com filtro por produto, Alertas, Operação (rodar varredura e cadência à mão), Preferências (valores com checagem de tipo) e Auditoria. Visual pelo manual: fundo #F8F8F6, ciano #4CD4D8, Plus Jakarta Sans e Inter Tight, menu lateral de 248 px.
 
 ## Jobs (`jobs`)
 
@@ -40,5 +40,4 @@ Trigger.dev v4: `criar-vagas-pela-cadencia` (todo dia às 03:10, São Paulo) e `
 - Migrações aplicadas no projeto `haion` e teste SQL do fluxo passando, inclusive o RLS para quem não é dono.
 - 22 testes da cadência passando (prazos, fuso, horário de verão, reconciliação, travas).
 - `next build` e `opennextjs-cloudflare build` passando; o Worker sobe com `wrangler dev`.
-- Teste do acesso por link no Worker local: sem cookie vai para /acesso, código errado recusado, código certo lembra o aparelho, cookie forjado recusado.
-- Teste no navegador (feito ainda com o login antigo): cadastro com Duo e Editorial, vagas das próximas semanas, editar e travar semana, pular, extra, mudar cadência (com alerta), Duo recusando ativação, calendário, pausar e reativar cliente, varredura, preferência inválida recusada, auditoria. Os dados de teste foram apagados depois.
+- Teste no navegador (feito com o login que existia antes): cadastro com Duo e Editorial, vagas das próximas semanas, editar e travar semana, pular, extra, mudar cadência (com alerta), Duo recusando ativação, calendário, pausar e reativar cliente, varredura, preferência inválida recusada, auditoria. Os dados de teste foram apagados depois.

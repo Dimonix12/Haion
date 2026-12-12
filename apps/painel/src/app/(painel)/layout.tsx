@@ -1,6 +1,5 @@
 import { Menu } from "@/components/menu";
 import { exigirDono } from "@/lib/acesso";
-import { EsquecerAparelho } from "@/components/esquecer-aparelho";
 
 export const dynamic = "force-dynamic";
 
@@ -16,10 +15,6 @@ export default async function PainelLayout({ children }: { children: React.React
           haion<span className="text-ciano">.</span>
         </div>
         <Menu alertasAbertos={count ?? 0} />
-        <div className="mt-auto px-4">
-          <p className="text-xs text-apoio">Aparelho lembrado</p>
-          <EsquecerAparelho />
-        </div>
       </aside>
       <main className="min-w-0 flex-1 px-8 py-8">{children}</main>
     </div>

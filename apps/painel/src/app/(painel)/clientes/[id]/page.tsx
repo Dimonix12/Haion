@@ -13,6 +13,8 @@ import {
   DiasDaSemana,
   Secao,
 } from "@/components/formularios";
+import { EscolherTema, MaterialDoCliente, TemasEngatilhados, tamanhoDaReserva, temasDaFila, type Tema, type VagaSemTema } from "@/components/pauta";
+import { tirarTemaAction } from "../../pauta/actions";
 import { Aviso, Botao, Cartao, Etiqueta, Rotulo, Titulo, Vazio, type Tom } from "@/components/ui";
 import { dbDoDono } from "@/lib/acesso";
 import { dataHora, dia, diaLongo, paraInputLocal, rotuloDoEstado, segundaDe, somarSemanas, tomDoEstado } from "@/lib/formato";
@@ -114,6 +116,7 @@ export default async function Cliente({ params, searchParams }: { params: Promis
           clienteId={id}
           tz={c.timezone}
           clienteStatus={c.status}
+          nodeId={c.niche_node_id}
           produto={produtos.find((p) => p.product === aba)!}
           semana={semana}
           aqui={aqui}
@@ -133,6 +136,7 @@ async function AbaProduto({
   clienteId,
   tz,
   clienteStatus,
+  nodeId,
   produto,
   semana,
   aqui,
@@ -141,6 +145,7 @@ async function AbaProduto({
   clienteId: string;
   tz: string;
   clienteStatus: string;
+  nodeId: string | null;
   produto: ProdutoComRegra;
   semana: string;
   aqui: string;
@@ -148,7 +153,7 @@ async function AbaProduto({
 }) {
   const db = await dbDoDono();
   const regra = Array.isArray(produto.cadence_rules) ? produto.cadence_rules[0] : produto.cadence_rules;
-  const [{ data: ciclo }, { data: vagas }] = await Promise.all([
+  const [{ data: ciclo }, { data: vagas }, temas, reserva, { data: abertas }] = await Promise.all([
     db.from("weekly_cycles").select("*").eq("client_product_id", produto.id).eq("week_start", semana).maybeSingle(),
     db
       .from("slot_board")
@@ -158,7 +163,23 @@ async function AbaProduto({
       .neq("slot_status", "cancelled")
       .order("publish_on")
       .order("position"),
+    temasDaFila(db, clienteId, produto.product),
+    tamanhoDaReserva(db, nodeId),
+    // Vagas sem tema das próximas semanas, para "Usar na vaga".
+    db
+      .from("slot_board")
+      .select("piece_id, publish_on, delivery_at")
+      .eq("client_product_id", produto.id)
+      .is("topic_id", null)
+      .eq("slot_status", "active")
+      .in("state", ["planned", "needs_owner"])
+      .gte("delivery_at", new Date().toISOString())
+      .order("delivery_at")
+      .limit(12),
   ]);
+  const vagasSemTema: VagaSemTema[] = (abertas ?? [])
+    .filter((v) => v.piece_id)
+    .map((v) => ({ pieceId: v.piece_id!, rotulo: `Publica ${dia(v.publish_on)} · entrega ${dataHora(v.delivery_at, tz)}` }));
   const unidade = produto.product === "duo" ? "Vídeo" : "Peça";
   const navegar = (n: number) => `${base}?aba=${produto.product}&semana=${somarSemanas(semana, n)}`;
 
@@ -220,7 +241,7 @@ async function AbaProduto({
         {vagas && vagas.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {vagas.map((v) => (
-              <CartaoVaga key={v.slot_id} v={v} tz={tz} aqui={aqui} />
+              <CartaoVaga key={v.slot_id} v={v} tz={tz} aqui={aqui} temas={temas} />
             ))}
           </div>
         ) : ciclo ? (
@@ -315,20 +336,17 @@ async function AbaProduto({
       </div>
 
       <aside className="flex flex-col gap-4">
-        <Cartao>
-          <h3 className="font-titulo text-sm font-bold">Temas engatilhados</h3>
-          <p className="mt-2 text-sm text-apoio">
-            A lista dos próximos temas, com “Usar na vaga” e arrastar para reordenar, chega na etapa 2 (pauta manual e reserva de temas).
-          </p>
-        </Cartao>
+        <TemasEngatilhados clientId={clienteId} produto={produto.product} temas={temas} vagas={vagasSemTema} reserva={reserva} aqui={aqui} />
+        <MaterialDoCliente db={db} clientId={clienteId} produto={produto.product} aqui={aqui} />
       </aside>
     </div>
   );
 }
 
-function CartaoVaga({ v, tz, aqui }: { v: ViewRow<"slot_board">; tz: string; aqui: string }) {
+function CartaoVaga({ v, tz, aqui, temas }: { v: ViewRow<"slot_board">; tz: string; aqui: string; temas: Tema[] }) {
   const pulada = v.slot_status === "skipped";
   const podeMexer = !pulada && v.state !== "published" && v.state !== "completed";
+  const temaMuda = !pulada && !!v.piece_id && ["planned", "topic_ready", "awaiting_script_approval", "needs_owner"].includes(v.state ?? "");
   return (
     <article className={`flex flex-col gap-3 rounded-cartao border border-linha bg-branco p-4 ${pulada ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -338,7 +356,15 @@ function CartaoVaga({ v, tz, aqui }: { v: ViewRow<"slot_board">; tz: string; aqu
         {v.is_pending ? <Etiqueta tom="esperando">Pendente</Etiqueta> : null}
         {v.rescheduled_from ? <Etiqueta tom="neutro">Remarcada</Etiqueta> : null}
       </div>
-      <div className="font-titulo text-sm font-semibold">{v.topic_title ?? v.title ?? <span className="text-apoio">Sem tema ainda</span>}</div>
+      <div className="font-titulo text-sm font-semibold">
+        {v.piece_id ? (
+          <Link href={`/pecas/${v.piece_id}`} className="hover:underline">
+            {v.topic_title ?? v.title ?? <span className="text-apoio">Sem tema ainda</span>}
+          </Link>
+        ) : (
+          (v.topic_title ?? v.title ?? <span className="text-apoio">Sem tema ainda</span>)
+        )}
+      </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
         <dt className="text-apoio">Publicação</dt>
         <dd>{dia(v.publish_on)}</dd>
@@ -349,6 +375,21 @@ function CartaoVaga({ v, tz, aqui }: { v: ViewRow<"slot_board">; tz: string; aqu
       </dl>
       {podeMexer ? (
         <div className="flex flex-col gap-2 border-t border-linha pt-3 text-xs">
+          {temaMuda ? (
+            <details>
+              <summary className="cursor-pointer font-semibold text-apoio">{v.topic_id ? "Trocar ou tirar o tema" : "Escolher tema"}</summary>
+              <div className="mt-2 flex flex-col gap-2">
+                <EscolherTema pieceId={v.piece_id!} temaAtual={v.topic_id} temas={temas} aqui={aqui} />
+                {v.topic_id ? (
+                  <form action={tirarTemaAction.bind(null, aqui, v.piece_id!)}>
+                    <Botao variante="contorno" type="submit" className="w-full">
+                      Tirar o tema (volta ao topo da fila)
+                    </Botao>
+                  </form>
+                ) : null}
+              </div>
+            </details>
+          ) : null}
           <details>
             <summary className="cursor-pointer font-semibold text-apoio">Remarcar</summary>
             <form action={remarcarAction.bind(null, aqui, v.slot_id!)} className="mt-2 flex flex-col gap-2">

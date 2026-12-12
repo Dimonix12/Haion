@@ -87,3 +87,33 @@ export const WEEKDAY_SHORT: Record<number, string> = {
   6: "sáb",
   7: "dom",
 };
+
+export const TOPIC_ORIGIN_LABEL: Record<E["topic_origin"], string> = {
+  owner: "Fixado pelo Rubens",
+  client_request: "Pedido do cliente",
+  client_material: "Material do cliente",
+  niche_reserve: "Reserva da profissão",
+  engine: "Destaque do nicho",
+  news: "Notícia",
+};
+
+export const TOPIC_STATUS_LABEL: Record<E["topic_status"], string> = {
+  pending_approval: "Para aprovar",
+  available: "Na fila",
+  reserved: "Na vaga",
+  used: "Usado",
+  discarded: "Descartado",
+};
+
+export const MATERIAL_KIND_LABEL: Record<E["material_kind"], string> = {
+  audio: "Áudio",
+  text: "Texto",
+  transcript: "Transcrição",
+  free_topic: "Tema livre",
+};
+
+export const MATERIAL_STATUS_LABEL: Record<E["material_status"], string> = {
+  new: "Novo",
+  awaiting_transcription: "Esperando transcrição",
+  processed: "Já virou tema",
+};

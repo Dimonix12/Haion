@@ -16,6 +16,9 @@ const ENTIDADE: Record<string, string> = {
   app_owners: "acesso",
   niche_nodes: "nicho",
   alerts: "alerta",
+  topic_bank: "tema",
+  client_materials: "material",
+  piece_sources: "fonte",
 };
 const ACAO: Record<string, string> = { insert: "criou", update: "alterou", delete: "apagou", view: "viu", download: "baixou", approve: "aprovou" };
 

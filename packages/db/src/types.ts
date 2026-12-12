@@ -290,6 +290,60 @@ export type Database = {
           },
         ]
       }
+      client_materials: {
+        Row: {
+          asset_key: string | null
+          body: string | null
+          client_id: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["material_kind"]
+          processed_at: string | null
+          product: Database["public"]["Enums"]["product_kind"] | null
+          received_on: string
+          status: Database["public"]["Enums"]["material_status"]
+          title: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_key?: string | null
+          body?: string | null
+          client_id: string
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["material_kind"]
+          processed_at?: string | null
+          product?: Database["public"]["Enums"]["product_kind"] | null
+          received_on?: string
+          status?: Database["public"]["Enums"]["material_status"]
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          asset_key?: string | null
+          body?: string | null
+          client_id?: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["material_kind"]
+          processed_at?: string | null
+          product?: Database["public"]["Enums"]["product_kind"] | null
+          received_on?: string
+          status?: Database["public"]["Enums"]["material_status"]
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_materials_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_products: {
         Row: {
           activated_at: string | null
@@ -495,6 +549,7 @@ export type Database = {
           state: Database["public"]["Enums"]["piece_state"]
           state_changed_at: string
           substep: Database["public"]["Enums"]["production_substep"] | null
+          topic_id: string | null
           topic_title: string | null
           updated_at: string
         }
@@ -511,6 +566,7 @@ export type Database = {
           state?: Database["public"]["Enums"]["piece_state"]
           state_changed_at?: string
           substep?: Database["public"]["Enums"]["production_substep"] | null
+          topic_id?: string | null
           topic_title?: string | null
           updated_at?: string
         }
@@ -526,10 +582,18 @@ export type Database = {
           state?: Database["public"]["Enums"]["piece_state"]
           state_changed_at?: string
           substep?: Database["public"]["Enums"]["production_substep"] | null
+          topic_id?: string | null
           topic_title?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "content_pieces_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topic_bank"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "content_pieces_client_id_fkey"
             columns: ["client_id"]
@@ -750,6 +814,140 @@ export type Database = {
           },
         ]
       }
+      piece_sources: {
+        Row: {
+          client_id: string
+          created_at: string
+          excerpt: string | null
+          id: string
+          piece_id: string
+          title: string | null
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id?: string
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          piece_id: string
+          title?: string | null
+          url?: string | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          piece_id?: string
+          title?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "piece_sources_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "piece_sources_piece_id_fkey"
+            columns: ["piece_id"]
+            isOneToOne: false
+            referencedRelation: "content_pieces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      topic_bank: {
+        Row: {
+          angle: string | null
+          client_id: string | null
+          created_at: string
+          discarded_reason: string | null
+          id: string
+          material_id: string | null
+          niche_node_id: string | null
+          notes: string | null
+          origin: Database["public"]["Enums"]["topic_origin"]
+          product: Database["public"]["Enums"]["product_kind"] | null
+          queue_position: number
+          source_topic_id: string | null
+          status: Database["public"]["Enums"]["topic_status"]
+          title: string
+          title_key: string | null
+          updated_at: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          angle?: string | null
+          client_id?: string | null
+          created_at?: string
+          discarded_reason?: string | null
+          id?: string
+          material_id?: string | null
+          niche_node_id?: string | null
+          notes?: string | null
+          origin: Database["public"]["Enums"]["topic_origin"]
+          product?: Database["public"]["Enums"]["product_kind"] | null
+          queue_position?: number
+          source_topic_id?: string | null
+          status?: Database["public"]["Enums"]["topic_status"]
+          title: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Update: {
+          angle?: string | null
+          client_id?: string | null
+          created_at?: string
+          discarded_reason?: string | null
+          id?: string
+          material_id?: string | null
+          niche_node_id?: string | null
+          notes?: string | null
+          origin?: Database["public"]["Enums"]["topic_origin"]
+          product?: Database["public"]["Enums"]["product_kind"] | null
+          queue_position?: number
+          source_topic_id?: string | null
+          status?: Database["public"]["Enums"]["topic_status"]
+          title?: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "topic_bank_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "topic_bank_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "client_materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "topic_bank_niche_node_id_fkey"
+            columns: ["niche_node_id"]
+            isOneToOne: false
+            referencedRelation: "niche_nodes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "topic_bank_source_topic_id_fkey"
+            columns: ["source_topic_id"]
+            isOneToOne: false
+            referencedRelation: "topic_bank"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weekly_cycles: {
         Row: {
           client_id: string
@@ -847,6 +1045,7 @@ export type Database = {
           timezone: string | null
           title: string | null
           topic_due_at: string | null
+          topic_id: string | null
           topic_title: string | null
           week_locked: boolean | null
           week_start: string | null
@@ -919,6 +1118,10 @@ export type Database = {
         Returns: undefined
       }
       run_deadline_sweep: { Args: { p_now?: string }; Returns: Json }
+      assign_topic: { Args: { p_piece_id: string; p_topic_id: string }; Returns: string }
+      release_piece_topic: { Args: { p_piece_id: string }; Returns: undefined }
+      reorder_topics: { Args: { p_client_id: string; p_topic_ids: string[] }; Returns: undefined }
+      run_topic_autofill: { Args: { p_now?: string }; Returns: Json }
     }
     Enums: {
       alert_severity: "info" | "warning" | "critical"
@@ -956,6 +1159,10 @@ export type Database = {
         | "artwork"
       slot_kind: "cadence" | "extra" | "manual"
       slot_status: "active" | "skipped" | "cancelled"
+      material_kind: "audio" | "text" | "transcript" | "free_topic"
+      material_status: "new" | "awaiting_transcription" | "processed"
+      topic_origin: "owner" | "client_request" | "client_material" | "niche_reserve" | "engine" | "news"
+      topic_status: "pending_approval" | "available" | "reserved" | "used" | "discarded"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1120,6 +1327,10 @@ export const Constants = {
       ],
       slot_kind: ["cadence", "extra", "manual"],
       slot_status: ["active", "skipped", "cancelled"],
+      material_kind: ["audio", "text", "transcript", "free_topic"],
+      material_status: ["new", "awaiting_transcription", "processed"],
+      topic_origin: ["owner", "client_request", "client_material", "niche_reserve", "engine", "news"],
+      topic_status: ["pending_approval", "available", "reserved", "used", "discarded"],
     },
   },
 } as const

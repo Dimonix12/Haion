@@ -16,3 +16,5 @@ export type ClientStatus = Enum<"client_status">;
 export type ChannelPlatform = Enum<"channel_platform">;
 export type SlotKind = Enum<"slot_kind">;
 export type SlotStatus = Enum<"slot_status">;
+export type TopicStatus = Enum<"topic_status">;
+export type TopicOrigin = Enum<"topic_origin">;

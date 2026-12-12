@@ -5,6 +5,7 @@ import { supabaseServico } from "../supabase";
 /**
  * Varredura de prazos e pendências, a cada 15 minutos (seção 18.1).
  * Só marca e avisa: prazo de roteiro chegando ou vencido e vaga pendente. Nunca gera nada.
+ * Em seguida roda a pauta: vaga sem tema no prazo recebe o próximo tema da fila ou da reserva.
  * Também mantém o projeto do Supabase (plano grátis) acordado.
  */
 export const varreduraDePrazos = schedules.task({
@@ -15,8 +16,11 @@ export const varreduraDePrazos = schedules.task({
     const db = supabaseServico();
     const { data, error } = await db.rpc("run_deadline_sweep", { p_now: payload.timestamp.toISOString() });
     if (error) throw new Error(`Varredura: ${error.message}`);
-    logger.info("Varredura feita", { resultado: data });
-    return data;
+    // Pauta no prazo do tema (seção 7): fila do cliente e depois a reserva. Sem chamada paga.
+    const pauta = await db.rpc("run_topic_autofill", { p_now: payload.timestamp.toISOString() });
+    if (pauta.error) throw new Error(`Pauta: ${pauta.error.message}`);
+    logger.info("Varredura feita", { resultado: data, pauta: pauta.data });
+    return { varredura: data, pauta: pauta.data };
   },
 });
 

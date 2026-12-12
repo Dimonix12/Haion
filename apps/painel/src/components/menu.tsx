@@ -1,12 +1,13 @@
 "use client";
 
-import { Bell, CalendarDays, Gauge, House, ScrollText, SlidersHorizontal, Users } from "lucide-react";
+import { Bell, CalendarDays, Gauge, House, Lightbulb, ScrollText, SlidersHorizontal, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITENS = [
   { href: "/", rotulo: "Início", icone: House },
   { href: "/clientes", rotulo: "Clientes", icone: Users },
+  { href: "/temas", rotulo: "Temas", icone: Lightbulb },
   { href: "/calendario", rotulo: "Calendário", icone: CalendarDays },
   { href: "/alertas", rotulo: "Alertas", icone: Bell },
   { href: "/operacao", rotulo: "Operação", icone: Gauge },

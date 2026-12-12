@@ -1,4 +1,5 @@
 import { Aviso, Botao, Cartao, Etiqueta, Titulo } from "@/components/ui";
+import { rodarPautaAction } from "../pauta/actions";
 import { criarVagasAgora, rodarVarredura } from "./actions";
 
 const TESTES = [
@@ -13,6 +14,7 @@ const TESTES = [
 
 const AGENDA = [
   ["Varredura de prazos e pendências", "a cada 15 minutos", "etapa 1"],
+  ["Pauta: tema da fila ou da reserva no prazo do tema", "a cada 15 minutos", "etapa 2"],
   ["Criar vagas pela cadência (3 semanas à frente)", "diariamente", "etapa 1"],
   ["Gerar roteiros no prazo de quinta", "quinta", "etapa 2"],
   ["Coleta do motor e medições", "diariamente à noite", "depois do teste da Bright Data"],
@@ -43,6 +45,11 @@ export default async function Operacao({ searchParams }: { searchParams: Promise
                 Criar vagas pela cadência
               </Botao>
             </form>
+            <form action={rodarPautaAction}>
+              <Botao variante="contorno" type="submit">
+                Rodar pauta (temas nas vagas)
+              </Botao>
+            </form>
           </div>
         </Cartao>
         <Cartao>
@@ -53,7 +60,7 @@ export default async function Operacao({ searchParams }: { searchParams: Promise
                 <span>
                   {nome} <span className="text-apoio">· {quando}</span>
                 </span>
-                <Etiqueta tom={etapa === "etapa 1" ? "ok" : "neutro"}>{etapa}</Etiqueta>
+                <Etiqueta tom={etapa === "etapa 1" || nome.startsWith("Pauta") ? "ok" : "neutro"}>{etapa}</Etiqueta>
               </li>
             ))}
           </ul>

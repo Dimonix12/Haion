@@ -1,6 +1,6 @@
 # Haion
 
-Plataforma de produção de conteúdo (Duo e Editorial) do Rubens. Esta versão cobre a **Etapa 1** da especificação da v1: base, acesso ao painel, clientes, produtos, canais, cadência, ciclos semanais, vagas, calendário, auditoria e alertas. Detalhes em [`docs/etapa-1.md`](docs/etapa-1.md).
+Plataforma de produção de conteúdo (Duo e Editorial) do Rubens. Esta versão cobre a **Etapa 1** da especificação da v1: base, acesso ao painel, clientes, produtos, canais, cadência, ciclos semanais, vagas, calendário, auditoria e alertas. Detalhes em [`docs/etapa-1.md`](docs/etapa-1.md). A **Etapa 2** está em andamento: a parte 2a (pauta manual, banco e reserva de temas, material do cliente) está em [`docs/etapa-2.md`](docs/etapa-2.md).
 
 ## Estrutura
 
@@ -52,7 +52,7 @@ Projeto de desenvolvimento: `haion` (`zgfkhpdbwpydpkbynndc`, sa-east-1). As migr
 
 - Todas as tabelas têm RLS. O painel usa a chave secreta no servidor; o login do Supabase fica guardado para quando houver mais pessoas (aí: criar o usuário em *Authentication → Users* e rodar `select private.grant_owner('email');`).
 - Deixe *Allow new users to sign up* desligado em *Authentication → Sign In / Providers*.
-- Teste do fluxo (roda e desfaz tudo): `psql "$DATABASE_URL" -f packages/db/tests/fluxo_etapa1.sql`.
+- Testes do fluxo (rodam e desfazem tudo): `psql "$DATABASE_URL" -f packages/db/tests/fluxo_etapa1.sql` e `packages/db/tests/fluxo_etapa2a.sql`.
 - Tipos: `pnpm db:types` (usa a CLI do Supabase logada).
 
 ## Deploy

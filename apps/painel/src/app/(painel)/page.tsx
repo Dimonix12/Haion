@@ -12,7 +12,8 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
   const sp = await searchParams;
   const db = await dbDoDono();
   const agora = new Date().toISOString();
-  const [{ data: esperando }, { data: pendentes }, { data: alertas }, { count: proximas }] = await Promise.all([
+  const em48h = new Date(Date.now() + 48 * 3600_000).toISOString();
+  const [{ data: esperando }, { data: pendentes }, { data: alertas }, { count: proximas }, { data: semTema }, { count: reservaPendente }] = await Promise.all([
     db
       .from("slot_board")
       .select("*")
@@ -23,6 +24,19 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
     db.from("slot_board").select("*").eq("is_pending", true).order("delivery_at").limit(100),
     db.from("alerts").select("*, clients(display_name)").eq("status", "open").order("created_at", { ascending: false }).limit(20),
     db.from("content_slots").select("id", { count: "exact", head: true }).eq("status", "active").gt("delivery_at", agora),
+    // Vagas sem tema com o prazo do tema nas próximas 48 horas (ou já passado).
+    db
+      .from("slot_board")
+      .select("piece_id, client_name, product, topic_due_at, timezone")
+      .eq("slot_status", "active")
+      .is("topic_id", null)
+      .is("topic_title", null)
+      .in("state", ["planned", "needs_owner"])
+      .gt("delivery_at", agora)
+      .lt("topic_due_at", em48h)
+      .order("topic_due_at")
+      .limit(20),
+    db.from("topic_bank").select("id", { count: "exact", head: true }).is("client_id", null).eq("status", "pending_approval"),
   ]);
 
   const itens = new Map<string, NonNullable<typeof esperando>[number] & { motivo: string }>();
@@ -44,7 +58,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
               {lista.map((v) => (
                 <li key={v.slot_id}>
                   <Link
-                    href={`/clientes/${v.client_id}?aba=${v.product}&semana=${v.week_start}`}
+                    href={v.piece_id ? `/pecas/${v.piece_id}` : `/clientes/${v.client_id}?aba=${v.product}&semana=${v.week_start}`}
                     className="flex flex-wrap items-center justify-between gap-3 py-3 hover:bg-fundo"
                   >
                     <div className="min-w-0">
@@ -68,6 +82,31 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
           <Cartao className="grid grid-cols-2 gap-4">
             <Numero valor={proximas ?? 0} rotulo="vagas com entrega por vir" />
             <Numero valor={alertas?.length ?? 0} rotulo="alertas abertos" />
+          </Cartao>
+          <Cartao>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="font-titulo text-sm font-bold">Temas</h2>
+              <Link href="/temas" className="text-xs text-apoio underline">
+                reserva
+              </Link>
+            </div>
+            {semTema?.length ? (
+              <ul className="mt-2 flex flex-col gap-1 text-sm">
+                {semTema.map((t) => (
+                  <li key={t.piece_id}>
+                    <Link href={`/pecas/${t.piece_id}`} className="flex justify-between gap-2 hover:underline">
+                      <span>
+                        {t.client_name} · {PRODUCT_LABEL[t.product!]}
+                      </span>
+                      <span className="text-xs text-apoio">tema até {dataHora(t.topic_due_at, t.timezone!)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-apoio">Nenhuma vaga sem tema perto do prazo.</p>
+            )}
+            {reservaPendente ? <p className="mt-3 text-xs text-apoio">{reservaPendente} tema(s) da reserva esperando sua aprovação.</p> : null}
           </Cartao>
           <Cartao>
             <h2 className="font-titulo text-sm font-bold">Custos do mês</h2>

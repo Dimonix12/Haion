@@ -1,0 +1,3 @@
+# Copie para .dev.vars (não vai para o git) para rodar o painel localmente.
+SUPABASE_URL=https://zgfkhpdbwpydpkbynndc.supabase.co
+SUPABASE_PUBLISHABLE_KEY=

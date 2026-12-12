@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+  - jobs
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd
+  - supabase

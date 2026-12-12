@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Manual de Marca Haion v3.0: só no painel. */
+@theme {
+  --color-fundo: #f8f8f6;
+  --color-texto: #111315;
+  --color-apoio: #5c6166;
+  --color-slate: #787d82;
+  --color-ciano: #4cd4d8;
+  --color-ciano-claro: #e6f9fa;
+  --color-solar: #ff6b2b;
+  --color-alerta: #f59e0b;
+  --color-alerta-claro: #fef3c7;
+  --color-sucesso: #16a34a;
+  --color-erro: #dc2626;
+  --color-erro-claro: #fee2e2;
+  --color-linha: #e7e7e3;
+  --color-branco: #ffffff;
+
+  --font-titulo: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-texto: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-cartao: 20px;
+}
+
+html,
+body {
+  background: var(--color-fundo);
+  color: var(--color-texto);
+  font-family: var(--font-texto);
+}
+
+h1,
+h2,
+h3,
+h4,
+button,
+label,
+nav,
+th {
+  font-family: var(--font-titulo);
+}
+
+input,
+select,
+textarea {
+  font-family: var(--font-texto);
+}
+
+.campo {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--color-linha);
+  border-radius: 12px;
+  background: var(--color-branco);
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--color-texto);
+}
+
+.campo:focus {
+  outline: 2px solid var(--color-ciano);
+  outline-offset: 0;
+  border-color: transparent;
+}
